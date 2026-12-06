@@ -133,3 +133,23 @@ cli "ui smallest window" 0 "$pseudoscope" ui . --size=1x1 --keys=
 "$pseudoscope" run - < hi.plike > out 2> err && [ "$(cat out)" = hi ] && pass || fail "cli: standard input" err
 [ -z "$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'pseudoscope-*' -newer hi.plike 2>/dev/null)" ] && pass || fail "cli: temporary files left"
 
+# the manual and the completions know every option of --help
+root=$(cd "$here/.." && pwd)
+for option in $("$pseudoscope" --help | grep -o -- '--[a-z][a-z-]*' | sort -u); do
+    escaped=$(printf '%s' "$option" | sed 's/-/\\\\-/g')
+    grep -q -- "$escaped" "$root/docs/pseudoscope.1" && pass || { echo "$option" > err; fail "cli: the manual misses $option" err; }
+    grep -q -- "$option" "$root/tools/completions/pseudoscope.bash" && pass || { echo "$option" > err; fail "cli: bash misses $option" err; }
+    grep -q -- "${option#--}" "$root/tools/completions/_pseudoscope" && pass || { echo "$option" > err; fail "cli: zsh misses $option" err; }
+    grep -q -- "-l ${option#--}" "$root/tools/completions/pseudoscope.fish" && pass || { echo "$option" > err; fail "cli: fish misses $option" err; }
+done
+for command in ui translate check build run exec test tokens ast; do
+    grep -q "^\.B $command\$" "$root/docs/pseudoscope.1" && pass || { echo "$command" > err; fail "cli: the manual misses $command" err; }
+done
+complete_bash() { bash -c 'source "$1"; shift; COMP_WORDS=("$@"); COMP_CWORD=$(($# - 1)); _pseudoscope; echo "${COMPREPLY[*]}"' _ "$root/tools/completions/pseudoscope.bash" "$@" 2>/dev/null; }
+[ "$(complete_bash pseudoscope --to=j)" = "java js" ] && pass || { complete_bash pseudoscope --to=j > err; fail "cli: bash completes --to=" err; }
+[ "$(complete_bash pseudoscope --lang p)" = "pt" ] && pass || { complete_bash pseudoscope --lang p > err; fail "cli: bash completes --lang" err; }
+[ "$(complete_bash pseudoscope che)" = "check" ] && pass || { complete_bash pseudoscope che > err; fail "cli: bash completes a command" err; }
+case " $(complete_bash pseudoscope check h) " in *" hi.plike "*) pass ;; *) complete_bash pseudoscope check h > err; fail "cli: bash completes files" err ;; esac
+if command -v groff > /dev/null; then
+    groff -man -Tutf8 -ww -z "$root/docs/pseudoscope.1" > err 2>&1 && [ ! -s err ] && pass || fail "cli: the manual has mistakes" err
+fi

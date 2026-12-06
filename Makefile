@@ -77,13 +77,23 @@ fuzz:
 	$(MAKE) build-san/pseudoscope BUILD=build-san PSEUDOSCOPE=build-san/pseudoscope CFLAGS="$(SANITIZE)"
 	python3 tests/fuzz.py build-san/pseudoscope
 
+SHARE = $(DESTDIR)$(PREFIX)/share
+
+# the program, its manual, and the completion of its options in bash, zsh and fish
 install: $(PSEUDOSCOPE)
-	install -d $(DESTDIR)$(PREFIX)/bin
+	install -d $(DESTDIR)$(PREFIX)/bin $(SHARE)/man/man1 $(SHARE)/bash-completion/completions \
+		$(SHARE)/zsh/site-functions $(SHARE)/fish/vendor_completions.d
 	install -m 755 $(PSEUDOSCOPE) $(DESTDIR)$(PREFIX)/bin/pseudoscope
 	install -m 755 tools/pseudoscope-window $(DESTDIR)$(PREFIX)/bin/pseudoscope-window
+	install -m 644 docs/pseudoscope.1 $(SHARE)/man/man1/pseudoscope.1
+	install -m 644 tools/completions/pseudoscope.bash $(SHARE)/bash-completion/completions/pseudoscope
+	install -m 644 tools/completions/_pseudoscope $(SHARE)/zsh/site-functions/_pseudoscope
+	install -m 644 tools/completions/pseudoscope.fish $(SHARE)/fish/vendor_completions.d/pseudoscope.fish
 
 uninstall:
-	rm -f $(addprefix $(DESTDIR)$(PREFIX)/bin/,pseudoscope pseudoscope-window)
+	rm -f $(addprefix $(DESTDIR)$(PREFIX)/bin/,pseudoscope pseudoscope-window) $(SHARE)/man/man1/pseudoscope.1 \
+		$(SHARE)/bash-completion/completions/pseudoscope $(SHARE)/zsh/site-functions/_pseudoscope \
+		$(SHARE)/fish/vendor_completions.d/pseudoscope.fish
 
 clean:
 	rm -rf $(BUILD) build-san bin

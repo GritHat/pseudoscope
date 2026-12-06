@@ -1,0 +1,40 @@
+#compdef pseudoscope
+# Completion of pseudoscope for zsh: the commands, the options and their values.
+# Installed by make install in share/zsh/site-functions.
+
+local -a commands
+commands=(
+    'ui:explore programs and watch them run'
+    'translate:write the program in C or in another language'
+    'check:only report errors and warnings'
+    'build:translate and compile to an executable'
+    'run:translate, and execute with the tools of that language'
+    'exec:execute here, without other tools'
+    'test:run the tests of the program'
+    'tokens:list the tokens'
+    'ast:print the syntax tree'
+)
+
+_arguments -s -S \
+    '--dialect=[the pseudocode]:dialect:(plike pseint visualg portugol cambridge cormen)' \
+    '(-a --assignment)'{-a+,--assignment=}'[how values are assigned]:style:(colon-equals equals)' \
+    '(-i --indexing)'{-i+,--indexing=}'[first index of arrays]:base:(one zero)' \
+    '(-p --params)'{-p+,--params=}'[where parameter types go]:style:(decl body mixed)' \
+    '--operators=[how operators are written]:style:(standard dotted mixed)' \
+    '(-m --mixed-arrays)'{-m+,--mixed-arrays=}'[accept a(i) for a\[i\]]:bool:(true false)' \
+    '(-t --to)'{-t+,--to=}'[the language to translate to]:language:(c cpp java rust ts js python)' \
+    '(-o --output)'{-o+,--output=}'[where to write]:file:_files' \
+    '(-b --bounds-check)'{-b,--bounds-check}'[stop on indices out of bounds]' \
+    '--cc=[the compiler, or what runs the program]:command:_command_names' \
+    '--steps=[exec: stop after N steps]:steps:' \
+    '--canvas=[exec: save what the program drew]:file:_files' \
+    '--dot[ast: Graphviz format]' \
+    '--lang=[the language to speak]:language:(en es it pt)' \
+    '--color=[when to use colours]:when:(auto always never)' \
+    '(-q --quiet)'{-q,--quiet}'[no warnings]' \
+    '(-W --werror)'{-W,--werror}'[treat warnings as errors]' \
+    '(-v --verbose)'{-v,--verbose}'[show the steps]' \
+    '(- *)'{-h,--help}'[show the help]' \
+    '(- *)'{-V,--version}'[show the version]' \
+    '1: :{_describe command commands; _files}' \
+    '*:file:_files'

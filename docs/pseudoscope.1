@@ -1,0 +1,308 @@
+.TH PSEUDOSCOPE 1 "December 2026" "pseudoscope 1.0.0" "User Commands"
+.SH NAME
+pseudoscope \- pseudocode and designs, brought to life in the terminal
+.SH SYNOPSIS
+.B pseudoscope
+.RI [ PATH ]
+.br
+.B pseudoscope ui
+.RI [ OPTIONS ] " PATH"
+.br
+.B pseudoscope
+.RI [ COMMAND ] " " [ OPTIONS ] " FILE " [ OUTPUT ]
+.SH DESCRIPTION
+.B pseudoscope
+runs pseudocode step by step, forwards and backwards, at five levels: the
+system, the program, the function, the statement, the memory.
+It reads P\-like and the pseudocodes of PSeInt, VisuAlg, Portugol Studio,
+Cambridge and Cormen's book; diagrams in PlantUML, Mermaid and Graphviz; and
+the programs and diagrams inside Markdown and LaTeX documents.
+It translates programs, their tests included, to C, C++, Java, Rust,
+TypeScript, JavaScript and Python.
+.PP
+Without arguments, in a terminal, it opens the current folder.
+.I FILE
+may be
+.B \-
+for the standard input.
+.SH COMMANDS
+.TP
+.B ui
+Explore programs and watch them run.
+.I PATH
+may be a folder, a program, a diagram or a document.
+The default without arguments.
+.TP
+.B translate
+Write the program in C or in another language (the default command).
+.TP
+.B check
+Only report errors and warnings.
+.TP
+.B build
+Translate and compile to an executable (C, C++, Rust).
+.TP
+.B run
+Translate, and execute with the tools of that language.
+.TP
+.B exec
+Execute here, without other tools, checking every access.
+.TP
+.B test
+Run the tests of the program; with
+.BR \-\-to ,
+translated.
+.TP
+.B tokens
+List the tokens.
+.TP
+.B ast
+Print the syntax tree.
+.PP
+.BR exec ,
+.B run
+and
+.B build
+start from a procedure called
+.B main
+without parameters.
+A word that is nearly a command, and no file, is said to be so:
+.B pseudoscope chek
+asks whether
+.B check
+was meant.
+.SH OPTIONS
+.SS Language of the program
+.TP
+.BI \-\-dialect= NAME
+.BR plike ", " pseint ", " visualg ", " portugol ", " cambridge " or " cormen .
+By default, from the extension
+.RB ( .pscope " " .plike " " .psc " " .alg " " .por " " .pse " " .clrs )
+or from how the file begins.
+.TP
+.BI \-a ", " \-\-assignment= STYLE
+.B colon\-equals
+(default) or
+.BR equals .
+.TP
+.BI \-i ", " \-\-indexing= BASE
+First index of arrays without a range:
+.B one
+(default) or
+.BR zero .
+.TP
+.BI \-p ", " \-\-params= STYLE
+Where parameter types go:
+.BR decl ", " body " or " mixed
+(default).
+.TP
+.BI \-\-operators= STYLE
+.B standard
+.RB ( and ),
+.B dotted
+.RB ( .and. )
+or
+.B mixed
+(default).
+.TP
+.BI \-m ", " \-\-mixed\-arrays= BOOL
+Accept
+.B a(i)
+for
+.BR a[i] :
+.B true
+(default) or
+.BR false .
+.SS Output
+.TP
+.BI \-t ", " \-\-to= LANGUAGE
+.B c
+(default),
+.BR cpp ", " java ", " rust ", " ts ", " js " or " python .
+.B translate
+also tells from the extension of the output.
+.TP
+.BI \-o ", " \-\-output= FILE
+.BR translate :
+where to write (default: the standard output).
+.BR build :
+the executable (default:
+.I FILE
+without its extension).
+The input is never overwritten.
+.TP
+.BR \-b ", " \-\-bounds\-check
+Stop with an error on array indices out of bounds.
+.TP
+.BI \-\-cc= COMMAND
+The compiler, or what runs the program, for
+.B build
+and
+.B run
+(default:
+.B $CC
+or
+.BR cc ,
+.BR c++ ,
+.BR rustc ,
+.BR java ,
+.BR node ,
+.BR python3 ).
+.TP
+.BI \-\-steps= N
+.BR exec :
+stop after
+.I N
+steps.
+.TP
+.BI \-\-canvas= FILE
+.BR exec :
+save what the program drew, as a PPM picture.
+.TP
+.B \-\-dot
+.BR ast :
+Graphviz format.
+.SS Messages and interface
+.TP
+.BI \-\-lang= LANGUAGE
+The language to speak:
+.BR en ", " es ", " it " or " pt .
+.TP
+.BI \-\-color= WHEN
+.B auto
+(default),
+.B always
+or
+.BR never .
+.TP
+.BR \-q ", " \-\-quiet
+No warnings.
+.TP
+.BR \-W ", " \-\-werror
+Treat warnings as errors.
+.TP
+.BR \-v ", " \-\-verbose
+Show the steps.
+.TP
+.BR \-h ", " \-\-help
+Show the help, in the language and colours chosen by the other options.
+.TP
+.BR \-V ", " \-\-version
+Show the version.
+.SH THE INTERFACE
+Enter goes deeper, Esc comes back up, everywhere;
+.B r
+runs,
+.B t
+runs the tests,
+.B ?
+lists the keys of the screen.
+While a program runs, \(-> and \(<- are a step forward and a step back,
+Space plays and pauses,
+.B 1
+to
+.B 5
+choose the level.
+.PP
+The interface needs at least 80\(mu24 characters; in a smaller window it says
+how large the window is, and waits.
+It adapts to the terminal: any colour where the terminal takes them, 256 or 16
+elsewhere, none without; Unicode, the characters of the Linux console, or ASCII.
+It asks the terminal the colour of its background, and on a light one draws
+dark text.
+Chinese, Japanese and emoji take the two columns they take on the screen.
+Ctrl\-Z stops it and
+.B fg
+brings it back; however it ends, the terminal is left as it was found.
+.PP
+Folders are listed folders first, then files, in the order of people:
+.I lesson 2
+before
+.IR "lesson 10" .
+What is saved in the folder appears by itself.
+.SH ENVIRONMENT
+.TP
+.B PSEUDOSCOPE_LANG
+The language to speak, as
+.BR \-\-lang .
+.TP
+.B PSEUDOSCOPE_COLORS
+.BR truecolor ", " 256 ", " 16 " or " 0 :
+how many colours the interface uses, instead of what it finds.
+.TP
+.B PSEUDOSCOPE_GLYPHS
+.BR unicode ", " console " or " ascii :
+which characters it draws with.
+.TP
+.B PSEUDOSCOPE_THEME
+.B dark
+or
+.BR light :
+the background of the terminal, instead of asking it.
+.TP
+.B PSEUDOSCOPE_TERMINAL
+The terminal
+.B pseudoscope\-window
+opens.
+.TP
+.B NO_COLOR
+When set, no colours, in the interface or in messages.
+.TP
+.B COLORFGBG
+Set by some terminals: the colour of the background, which then is not asked.
+.TP
+.BR COLORTERM ", " TERM
+What the terminal can show.
+.TP
+.BR VISUAL ", " EDITOR
+The editor that
+.B E
+opens.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Errors in the program, or a test that failed.
+.TP
+.B 2
+Wrong usage.
+.TP
+.B 3
+Files that cannot be read or written, or a compiler that cannot be run.
+.PP
+.B run
+exits with the status of the program.
+.SH EXAMPLES
+.TP
+.B pseudoscope
+Open the current folder.
+.TP
+.B pseudoscope ui examples/sorting.pscope
+Open a program.
+.TP
+.B pseudoscope exec program.pscope
+Execute a program.
+.TP
+.B pseudoscope check \-W lesson.md
+Report the errors of the programs in a document, warnings included.
+.TP
+.B pseudoscope translate \-\-to=java program.pscope \-o Program.java
+Translate to Java.
+.TP
+.B pseudoscope test \-\-to=rust system.pscope
+Run the tests of a system, translated to Rust.
+.SH SEE ALSO
+.B pseudoscope\-window
+(a new window for the interface),
+.BR cc (1)
+.PP
+The documents in
+.I docs/
+and https://github.com/GritHat/pseudoscope
+.SH AUTHOR
+GritHat.
+.SH COPYRIGHT
+Copyright 2024\-2026 GritHat.
+Licensed under the Apache License, Version 2.0.
