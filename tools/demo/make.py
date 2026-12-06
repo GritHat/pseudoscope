@@ -6,6 +6,7 @@ Usage: make.py OUTPUT.mp4 [THUMBNAIL.png] [--music=FILE|none] [--lang=CODE]
        make.py --thumbnail OUTPUT.png       (only the picture that stands for the video)
        make.py --card OUTPUT.png            (the card of the repository, 1280x640: docs/social-card.png)
        make.py --soundtrack OUTPUT.wav      (only the music, to listen to it)
+       make.py --shots FOLDER               (still pictures of the interface, on dark and on light: docs/shots)
        make.py --check                      (durations and chapters only)
 
 Needs Pillow, numpy and ffmpeg. The scenes in a terminal run the real commands:
@@ -24,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -85,38 +87,54 @@ def color(c):
     return (8 + 10 * (c - 232),) * 3
 
 
-def screen(session, keys, cache={}):
+def parse(out):
+    """What the interface printed, as rows of cells (character, fg, bg, attributes): a wide
+    character takes two, the second empty; a mark goes on the character before it."""
+    rows = []
+    fg = bg = None
+    at = set()
+    for line in out.rstrip("\n").split("\n"):
+        row = []
+        for part in re.split(r"(\x1b\[[0-9;]*m)", line):
+            if part.startswith("\x1b["):
+                p = [int(x or 0) for x in part[2:-1].split(";")]
+                k = 0
+                while k < len(p):
+                    if p[k] == 0:
+                        fg, bg, at = None, None, set()
+                    elif p[k] in (38, 48):  # of the 256, or in 24 bits
+                        c = color(p[k + 2]) if p[k + 1] == 5 else tuple(p[k + 2:k + 5])
+                        fg, bg = (c, bg) if p[k] == 38 else (fg, c)
+                        k += 2 if p[k + 1] == 5 else 4
+                    elif 30 <= p[k] <= 37 or 90 <= p[k] <= 97:  # of the 16
+                        fg = BASE[p[k] - 30 if p[k] < 90 else p[k] - 82]
+                    elif 40 <= p[k] <= 47 or 100 <= p[k] <= 107:
+                        bg = BASE[p[k] - 40 if p[k] < 100 else p[k] - 92]
+                    else:
+                        at = at | {p[k]}
+                    k += 1
+            else:
+                for ch in part:
+                    if unicodedata.category(ch) in ("Mn", "Me") and row:
+                        row[-1 if row[-1][0] else -2] = (row[-1 if row[-1][0] else -2][0] + ch,) + row[-1 if row[-1][0] else -2][1:]
+                        continue
+                    row.append((ch, fg, bg, frozenset(at)))
+                    if unicodedata.east_asian_width(ch) in ("W", "F"):
+                        row.append(("", fg, bg, frozenset(at)))
+        rows.append(row)
+    return rows
+
+
+def screen(session, keys, theme="dark", cache={}):
     """The screen after these keys: rows of (character, fg, bg, attributes)."""
     path, options = session
-    key = (path, options, keys)
+    key = (path, options, keys, theme)
     if key not in cache:
+        env = dict(os.environ, HOME=str(ROOT.parent), PSEUDOSCOPE_THEME=theme)
+        env.pop("PSEUDOSCOPE_COLORS", None)
         out = subprocess.run([str(BIN), "ui", str(ROOT / path), f"--size={COLS}x{ROWS}", "--color=always", "--keys=" + keys, "--lang=" + LANG, *options],
-                             cwd=WORK, env=dict(os.environ, HOME=str(ROOT.parent)), capture_output=True, text=True, check=True).stdout
-        rows = []
-        fg = bg = None
-        at = set()
-        for line in out.rstrip("\n").split("\n"):
-            row = []
-            for part in re.split(r"(\x1b\[[0-9;]*m)", line):
-                if part.startswith("\x1b["):
-                    p = [int(x or 0) for x in part[2:-1].split(";")]
-                    k = 0
-                    while k < len(p):
-                        if p[k] == 0:
-                            fg, bg, at = None, None, set()
-                        elif p[k] in (38, 48):
-                            if p[k] == 38:
-                                fg = color(p[k + 2])
-                            else:
-                                bg = color(p[k + 2])
-                            k += 2
-                        else:
-                            at = at | {p[k]}
-                        k += 1
-                else:
-                    row += [(ch, fg, bg, frozenset(at)) for ch in part]
-            rows.append(row)
-        cache[key] = rows
+                             cwd=WORK, env=env, capture_output=True, text=True, check=True).stdout
+        cache[key] = parse(out)
     return cache[key]
 
 
@@ -145,32 +163,44 @@ def printed(line):
     return cells(" " + line)
 
 
-def paint(rows):
-    im = Image.new("RGB", (COLS * CW, ROWS * CH), (18, 18, 22))
+# the terminal itself, as it is set up: on dark, or on light
+PAGES = {"dark": ((18, 18, 22), (212, 212, 212)), "light": ((255, 255, 255), (36, 41, 47))}
+
+
+def paint(rows, theme="dark"):
+    paper, ink = PAGES[theme]
+    im = Image.new("RGB", (COLS * CW, ROWS * CH), paper)
     d = ImageDraw.Draw(im)
     for y, row in enumerate(rows[:ROWS]):
         for x, (ch, fg, bg, at) in enumerate(row[:COLS]):
+            if not ch:
+                continue  # the right half of a wide character
+            if 7 in at:
+                fg, bg = bg or paper, fg or ink
+            wide = 2 if x + 1 < len(row) and not row[x + 1][0] else 1
             if bg:
-                d.rectangle([x * CW, y * CH, x * CW + CW - 1, y * CH + CH - 1], fill=bg)
+                d.rectangle([x * CW, y * CH, x * CW + wide * CW - 1, y * CH + CH - 1], fill=bg)
             if ch != " ":
-                fg = fg or (212, 212, 212)
-                if 2 in at:
-                    fg = tuple(v * 6 // 10 for v in fg)
+                fg = fg or ink
+                if 2 in at:  # faint: towards the background it is on
+                    under = bg or paper
+                    fg = tuple((v * 6 + u * 4) // 10 for v, u in zip(fg, under))
                 if ch in "│┃║":
                     d.rectangle([x * CW + 6 - (ch == "┃"), y * CH, x * CW + 8 + (ch == "┃"), y * CH + CH - 1], fill=fg)
                     continue
                 d.text((x * CW, y * CH - 1), ch, font=MONOB if 1 in at else MONO, fill=fg)
             if 4 in at:
-                d.line([x * CW, y * CH + CH - 3, x * CW + CW - 1, y * CH + CH - 3], fill=fg)
+                d.line([x * CW, y * CH + CH - 3, x * CW + wide * CW - 1, y * CH + CH - 3], fill=fg or ink)
     return im
 
 
 def find(rows, text):
     """Where this text is, in cells."""
     for y, row in enumerate(rows):
+        cells_of = [x for x, c in enumerate(row) for _ in c[0]]  # the cell of each character
         x = "".join(c[0] for c in row).find(text)
         if x >= 0:
-            return x, y
+            return cells_of[x], y
     raise SystemExit(f"demo: {text!r} is not on the screen")
 
 
@@ -557,12 +587,47 @@ def chapters(plan):
     return kept
 
 
+# The pictures of the README: (name, what is opened, the keys pressed).
+SHOTS = [
+    ("files", "examples", "<down><down><down>"),
+    ("function", "examples/basic.pscope", "<home><down>r<enter>" + "<right>" * 13),
+    ("program", "examples/fib.pscope", "r2" + "<right>" * 14),
+    ("tree", "examples/tree.pscope", "r<right><right><right>3<enter>" + "<right>" * 60),
+    ("system", "examples/systems/login.pscope", "t<enter>" + "<right>" * 9),
+]
+
+
+def shots(folder):
+    """Each picture of SHOTS twice, on a dark terminal and on a light one, framed as a window."""
+    os.makedirs(folder, exist_ok=True)
+    for name, path, keys in SHOTS:
+        for theme in PAGES:
+            term = paint(screen((path, ()), keys, theme), theme)
+            pad, bar = 18, 34
+            paper = PAGES[theme][0]
+            edge = (60, 63, 72) if theme == "dark" else (208, 212, 220)
+            im = Image.new("RGB", (term.width + 2 * pad, term.height + 2 * pad + bar), paper)
+            d = ImageDraw.Draw(im)
+            d.rectangle([0, 0, im.width - 1, bar - 1], fill=(36, 38, 46) if theme == "dark" else (232, 234, 239))
+            d.text((im.width / 2, bar / 2), "pseudoscope ui " + path, font=SANS[22], anchor="mm",
+                   fill=(150, 155, 168) if theme == "dark" else (96, 102, 115))
+            d.rectangle([0, 0, im.width - 1, im.height - 1], outline=edge)
+            im.paste(term, (pad, bar + pad))
+            out = os.path.join(folder, f"{name}-{theme}.png")
+            im = im.resize((im.width * 2 // 3, im.height * 2 // 3), Image.LANCZOS)
+            im.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(out, optimize=True)
+            print(out)
+
+
 def main():
     words = [w for w in sys.argv[1:] if not w.startswith(("--music=", "--lang="))]
     chosen = [w.split("=", 1)[1] for w in sys.argv[1:] if w.startswith("--music=")]
     mode = words.pop(0) if words and words[0].startswith("--") else ""
-    if mode not in ("", "--preview", "--thumbnail", "--card", "--soundtrack", "--check") or (mode != "--check" and not words):
+    if mode not in ("", "--preview", "--thumbnail", "--card", "--soundtrack", "--check", "--shots") or (mode != "--check" and not words):
         raise SystemExit(__doc__)
+    if mode == "--shots":
+        shots(words[0])
+        return
     if mode in ("--thumbnail", "--card"):
         thumbnail(words[0], 720 if mode == "--thumbnail" else 640)
         return

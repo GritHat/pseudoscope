@@ -16,7 +16,7 @@ flowchart LR
 | `src/vm` | bytecode compiler and virtual machine |
 | `src/tui` | the interface |
 | `src/cli` | options, reading and writing files, running the C compiler |
-| `src/util` | arena, string buffer, messages, languages ([localization.md](localization.md)) |
+| `src/util` | arena, string buffer, messages, languages ([localization.md](localization.md)), text: UTF-8, columns, natural order |
 
 Everything that belongs to a translation lives in one arena, freed at the end.
 
@@ -84,3 +84,15 @@ diagrams are drawn from.
 only read: the state of a run is all in the virtual machine, so any of them can be drawn
 at any moment. What a terminal cannot show (colours, characters) is replaced when a cell
 is sent to it: the views do not know.
+
+A cell holds one character and the marks on it; a wide character takes two cells, the
+second empty, and writing over either half clears the other, so that a frame never
+shifts. How many columns a character takes comes from tables made from Unicode by
+`tools/widths.py`, the same that say which letter of ASCII stands for it. Colours are
+kept as the 256 of xterm, each with its value in 24 bits, its nearest among 16, and its
+ink and paper for a light background; the colour is chosen only when the cell is sent.
+A cell marked raw, a drawing, keeps its colour whatever the background.
+
+Keys come through one decoder of ECMA-48, which reads whole whatever the terminal says
+by itself (the answers to questions, the mouse, pasting), so that none of it is taken for
+a key; the unit tests feed it bytes.

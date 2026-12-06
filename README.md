@@ -4,6 +4,10 @@
 
 *[Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md)*
 
+[![CI](https://github.com/GritHat/pseudoscope/actions/workflows/ci.yml/badge.svg)](https://github.com/GritHat/pseudoscope/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![C11](https://img.shields.io/badge/C11-no%20dependencies-informational.svg)
+
 Pseudocode and designs, brought to life in the terminal. Write an algorithm, a set of
 classes, a distributed system or a diagram; watch it run step by step, forwards and
 backwards, from the outside or in every detail; test it; translate it to C, C++, Java,
@@ -25,6 +29,19 @@ Rust, TypeScript, JavaScript or Python.
 [8:34 What if it were wrong?](https://youtu.be/h44POh3ymnc?t=514) ·
 [9:08 Seven languages](https://youtu.be/h44POh3ymnc?t=548) ·
 [9:39 Getting started](https://youtu.be/h44POh3ymnc?t=579)
+
+The pictures follow the theme of this page, light or dark: the interface does the same with the terminal.
+
+<table>
+<tr>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/function-light.png"><img src="docs/shots/function-dark.png" alt="Function level: the code, and the data changing"></picture><br><sub>Function level: the code, and the data changing</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/tree-light.png"><img src="docs/shots/tree-dark.png" alt="Pointers, drawn as a tree"></picture><br><sub>Pointers, drawn as a tree</sub></td>
+</tr>
+<tr>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/program-light.png"><img src="docs/shots/program-dark.png" alt="Program level: the calls, and who waits for whom"></picture><br><sub>Program level: the calls, and who waits for whom</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/system-light.png"><img src="docs/shots/system-dark.png" alt="System level: a test, message by message"></picture><br><sub>System level: a test, message by message</sub></td>
+</tr>
+</table>
 
 ## What it does
 
@@ -60,7 +77,8 @@ Needs a C11 compiler, make and a POSIX system. The tests also need Python 3.
 git clone https://github.com/GritHat/pseudoscope
 cd pseudoscope
 make                 # bin/pseudoscope
-make install         # optional, PREFIX=/usr/local
+make install         # optional, PREFIX=/usr/local: also man pseudoscope,
+                     # and the completion of options in bash, zsh and fish
 ```
 
 ## Start
@@ -74,9 +92,12 @@ tools/pseudoscope-window examples         # in a new window, whatever the termin
 Programs end in `.pscope` (`.plike` still works), or in nothing: a file is what its
 first lines say it is.
 
-Enter goes deeper, Esc comes back up, `r` runs, `t` tests, `?` lists the keys. It works
-in kitty, GNOME Terminal, Ptyxis, Konsole, xterm and the like, in tmux and screen, on the
-Linux console, and without colours or Unicode: see [docs/interface.md](docs/interface.md).
+Enter goes deeper, Esc comes back up, `r` runs, `t` tests, `?` lists the keys. It finds out
+what the terminal can do, and makes the most of it: any colour in kitty, Ghostty, WezTerm,
+GNOME Terminal, Konsole, iTerm2 or Windows Terminal, 256 in xterm, tmux and screen, 16 on
+the Linux console, none with `NO_COLOR`; Unicode, or ASCII where there is none. On a light
+background it draws dark text by itself; Chinese, Japanese and emoji keep their columns;
+Ctrl-Z and `fg` work as with any program. See [docs/interface.md](docs/interface.md).
 
 It speaks English, Italian, Spanish and Portuguese: the language of the system, or
 `--lang=it`, or `PSEUDOSCOPE_LANG=es`. Adding another is a matter of one file: see
@@ -198,11 +219,13 @@ what else is missing.
 - [Diagrams and documents](docs/diagrams.md)
 - [Languages: English, Italian, Spanish, Portuguese, and adding one](docs/localization.md)
 - [How it works](docs/design.md)
+- [The manual](docs/pseudoscope.1): `man pseudoscope`, once installed
+- [What changed](CHANGELOG.md)
 
 ## Tests
 
 ```sh
-make test       # unit tests, end-to-end tests, screens, catalogs, fit, syntax matrix
+make test       # unit, end to end, screens, a real terminal, catalogs, fit, syntax
 make sanitize   # the same, with the program under ASan and UBSan
 make targets    # every program in every language whose tools are installed
 make fuzz       # mutated programs and diagrams, random keys
@@ -216,6 +239,7 @@ The music is written note by note by `tools/demo/music.py`, so it is nobody else
 `tools/demo/logo.py` draws the mark. The full tour is not kept in the repository: it is
 [on YouTube](https://youtu.be/h44POh3ymnc). `--card` makes `docs/social-card.png`, the picture that stands for the
 repository where its link is shared.
+`--shots` makes the pictures above, in `docs/shots`, on a dark terminal and on a light one.
 
 ## License
 

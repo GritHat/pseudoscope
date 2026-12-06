@@ -4,6 +4,10 @@
 
 *[English](README.md) · [Español](README.es.md) · [Português](README.pt.md)*
 
+[![CI](https://github.com/GritHat/pseudoscope/actions/workflows/ci.yml/badge.svg)](https://github.com/GritHat/pseudoscope/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![C11](https://img.shields.io/badge/C11-no%20dependencies-informational.svg)
+
 Pseudocodice e progetti che prendono vita nel terminale. Si scrive un algoritmo, delle
 classi, un sistema distribuito o un diagramma; lo si guarda girare passo per passo,
 avanti e indietro, dall'esterno o in ogni dettaglio; lo si mette alla prova; lo si traduce
@@ -25,6 +29,19 @@ in C, C++, Java, Rust, TypeScript, JavaScript o Python.
 [8:34 E se fosse sbagliato?](https://youtu.be/h44POh3ymnc?t=514) ·
 [9:08 Sette linguaggi](https://youtu.be/h44POh3ymnc?t=548) ·
 [9:39 Per cominciare](https://youtu.be/h44POh3ymnc?t=579)
+
+Le immagini seguono il tema di questa pagina, chiaro o scuro: l'interfaccia fa lo stesso con il terminale.
+
+<table>
+<tr>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/function-light.png"><img src="docs/shots/function-dark.png" alt="Livello Funzione: il codice, e i dati che cambiano"></picture><br><sub>Livello Funzione: il codice, e i dati che cambiano</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/tree-light.png"><img src="docs/shots/tree-dark.png" alt="I puntatori, disegnati come un albero"></picture><br><sub>I puntatori, disegnati come un albero</sub></td>
+</tr>
+<tr>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/program-light.png"><img src="docs/shots/program-dark.png" alt="Livello Programma: le chiamate, e chi aspetta chi"></picture><br><sub>Livello Programma: le chiamate, e chi aspetta chi</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/shots/system-light.png"><img src="docs/shots/system-dark.png" alt="Livello Sistema: una prova, messaggio per messaggio"></picture><br><sub>Livello Sistema: una prova, messaggio per messaggio</sub></td>
+</tr>
+</table>
 
 ## Che cosa fa
 
@@ -61,7 +78,8 @@ Servono un compilatore C11, make e un sistema POSIX. Per i test anche Python 3.
 git clone https://github.com/GritHat/pseudoscope
 cd pseudoscope
 make                 # bin/pseudoscope
-make install         # facoltativo, PREFIX=/usr/local
+make install         # facoltativo, PREFIX=/usr/local: anche man pseudoscope,
+                     # e il completamento delle opzioni in bash, zsh e fish
 ```
 
 ## Cominciare
@@ -76,8 +94,11 @@ I programmi finiscono in `.pscope` (`.plike` funziona ancora), o in niente: un f
 che dicono le sue prime righe.
 
 Invio scende nel dettaglio, Esc risale, `r` esegue, `t` lancia le prove, `?` elenca i
-tasti. Funziona in kitty, GNOME Terminal, Ptyxis, Konsole, xterm e simili, in tmux e
-screen, sulla console di Linux, e anche senza colori o senza Unicode: vedi
+tasti. Scopre che cosa sa fare il terminale e ne trae il meglio: qualsiasi colore in kitty,
+Ghostty, WezTerm, GNOME Terminal, Konsole, iTerm2 o Windows Terminal, 256 in xterm, tmux e
+screen, 16 sulla console di Linux, nessuno con `NO_COLOR`; Unicode, o ASCII dove manca. Su
+uno sfondo chiaro scrive da sé in scuro; cinese, giapponese ed emoji mantengono le loro
+colonne; Ctrl-Z e `fg` funzionano come con ogni programma. Vedi
 [docs/interface.md](docs/interface.md).
 
 Parla inglese, italiano, spagnolo e portoghese: la lingua del sistema, oppure `--lang=it`, oppure
@@ -202,11 +223,13 @@ In inglese:
 - [Diagrammi e documenti](docs/diagrams.md)
 - [Le lingue: inglese, italiano, spagnolo, portoghese, e come aggiungerne una](docs/localization.md)
 - [Come funziona](docs/design.md)
+- [Il manuale](docs/pseudoscope.1): `man pseudoscope`, una volta installato
+- [Che cosa è cambiato](CHANGELOG.md)
 
 ## Test
 
 ```sh
-make test       # unità, end to end, schermate, cataloghi, ingombri, sintassi
+make test       # unità, end to end, schermate, un terminale vero, cataloghi, ingombri, sintassi
 make sanitize   # gli stessi, con il programma sotto ASan e UBSan
 make targets    # ogni programma in ogni linguaggio di cui ci sono gli strumenti
 make fuzz       # programmi e diagrammi alterati, tasti a caso
@@ -220,6 +243,7 @@ la scrive nota per nota `tools/demo/music.py`, quindi non è di nessun altro, e
 `tools/demo/logo.py` disegna il simbolo. Il video intero non sta nel repository: è
 [su YouTube](https://youtu.be/h44POh3ymnc). `--card` fa `docs/social-card.png`, l'immagine che rappresenta il
 repository dove se ne condivide il link.
+`--shots` fa le immagini qui sopra, in `docs/shots`, su un terminale scuro e su uno chiaro.
 
 ## Licenza
 
