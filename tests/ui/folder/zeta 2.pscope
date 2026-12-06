@@ -1,0 +1,4 @@
+procedure main()
+begin
+    print("zeta 2")
+end main

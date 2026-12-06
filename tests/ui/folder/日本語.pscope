@@ -1,0 +1,4 @@
+procedure main()
+begin
+    print("日本語")
+end main

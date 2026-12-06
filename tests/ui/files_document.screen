@@ -1,0 +1,24 @@
+ ◆ PSEUDOSCOPE  ~/examples/documents/paper.tex
+
+╭─ Files ────────────────╮╭─ Preview ──────────────────────────────────────────╮
+│  ▪ ../                 ││                                                    │
+│  ◆ ≡ outline           ││ ✓ no errors                           plan (Gantt) │
+│  ◆ 1  algorithmic  Eu… ││ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │
+│▸ ◆ 2  pgfgantt  When   ││   43 \begin{ganttchart}{1}{12}                     │
+│                        ││   44   \gantttitle{Weeks}{12} \\                   │
+│                        ││   45   \ganttgroup{Writing}{1}{9} \\               │
+│                        ││   46   \ganttbar{Draft}{1}{4} \\                   │
+│                        ││   47   \ganttbar{Experiments}{3}{8} \\             │
+│                        ││   48   \ganttbar{Revision}{9}{11} \\               │
+│                        ││   49   \ganttmilestone{Submission}{12}             │
+│                        ││   50   \ganttlink{elem1}{elem3}                    │
+│                        ││   51 \end{ganttchart}                              │
+│                        ││   52 \end{document}                                │
+│                        ││                                                    │
+│                        ││                                                    │
+│                        ││                                                    │
+│                        ││                                                    │
+│                        ││                                                    │
+╰────────────────────────╯╰────────────────────────────────────────────────────╯
+
+  ↑↓  choose   Enter  open   ←  parent folder   ?  help   q  quit

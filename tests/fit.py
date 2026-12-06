@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZES = ["80x24", "100x30", "124x30", "160x45"]
@@ -57,7 +58,19 @@ MORE = [
     ("examples/libraries/desenho.por", "rgd"), ("examples/libraries/files.pse", "r" + R * 16), ("examples/libraries/media.alg", "r" + R * 8),
     ("examples/libraries/funciones.psc", "r" + R * 8), ("tests/dialects/basico.psc", "<home>" + D * 2 + "<enter>r<enter>" + R * 14),
     *[(path, "") for path in sorted(glob.glob(os.path.join(ROOT, "tests/errors/*.plike")))],
+    ("tests/libraries", ""), ("tests/libraries", "?"), ("tests/ui/folder", "<end>"), ("tests/ui/folder", "<down><down><enter>"),
+    ("tests/ui/programs/wide.pscope", "<home>rg"), ("tests/ui/programs/wide.pscope", "<home>rgZoë<enter>go"),
 ]
+
+
+def columns(line):
+    """The columns of a terminal a line takes: Chinese and emoji two, marks none (as tools/widths.py)."""
+    total = 0
+    for ch in line:
+        if unicodedata.category(ch) in ("Mn", "Me", "Cf") and ch != "\u00ad":
+            continue
+        total += 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+    return total
 
 
 def pieces_of(language):
@@ -77,7 +90,7 @@ def pieces_of(language):
 def scenes():
     for file in sorted(glob.glob(os.path.join(ROOT, "tests/ui/*.ui"))):
         program, _, keys, options, _ = (open(file, encoding="utf-8").read().split("\n") + [""] * 5)[:5]
-        options = [o for o in options.split() if not o.startswith("--lang")]
+        options = [o for o in options.split() if not o.startswith(("--lang", "--color"))]
         yield os.path.basename(file)[:-3], os.path.normpath(os.path.join(ROOT, "tests/ui", program)), keys, options
     for i, (path, keys) in enumerate(MORE):
         yield f"{os.path.basename(path)}+{i}", os.path.join(ROOT, path), keys, []
@@ -93,8 +106,8 @@ def notes(binary, language, path, keys, options, size, scratch):
     found = set()
     width = int(size.split("x")[0])
     for line in done.stdout.split("\n"):
-        if len(line) > width:
-            found.add(("wide", width, len(line), line.strip()[:60]))
+        if columns(line) > width:
+            found.add(("wide", width, columns(line), line.strip()[:60]))
     if os.path.exists(log):
         for line in open(log, encoding="utf-8", errors="replace"):
             what, _, _, _, room, needed, text = line.rstrip("\n").split("\t", 6)

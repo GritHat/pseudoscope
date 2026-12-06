@@ -1,0 +1,24 @@
+ ◆ PSEUDOSCOPE  ~/tests/ui/folder
+
+╭─ Files ────────────────╮╭─ Preview ──────────────────────────────────────────╮
+│  ▪ ../                 ┃│ ƒ 1 subprogram   ▦ 0 records   4 lines             │
+│  ▪ part 2/             ┃│ ✓ no errors                                 P-like │
+│  ▪ part 10/            ┃│ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │
+│  ◆ alpha.pscope        ┃│    1 procedure main()                              │
+│  ◆ Beta.pscope         ┃│    2 begin                                         │
+│  ◆ école.pscope        ┃│    3     print("lesson 1")                         │
+│▸ ◆ lesson 1.pscope     ┃│    4 end main                                      │
+│  ◆ lesson 2.pscope     ┃│                                                    │
+│  ◆ Lesson 3.pscope     ┃│                                                    │
+│  ◆ lesson 007.pscope   ┃│                                                    │
+│  ◆ lesson 9.pscope     ┃│                                                    │
+│  ◆ lesson 10.pscope    ┃│                                                    │
+│  ◆ lesson 11.pscope    ┃│                                                    │
+│  ◆ lesson 12.pscope    ┃│                                                    │
+│  ◆ lesson 20.pscope    ┃│                                                    │
+│  ◆ lesson 100.pscope   ┃│                                                    │
+│  ◆ zeta.pscope         ┃│                                                    │
+│  ◆ zeta 2.pscope       ││                                                    │
+╰───────────────── 7/19 ─╯╰────────────────────────────────────────────────────╯
+
+  ↑↓  choose   Enter  open   ←  parent folder   ?  help   q  quit

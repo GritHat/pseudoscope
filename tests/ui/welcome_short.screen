@@ -1,0 +1,24 @@
+ ◆ PSEUDOSCOPE  ~/tests/libraries
+
+╭─ Arquivos ─────────────╮╭─ Para começar ─────────────────────────────────────╮
+│▸ ▪ ../                 ││                                                    │
+│                        ││  O Pseudoscope abre programas em pseudocódigo,     │
+│  Não há programas nem  ││  diagramas e os documentos que os contêm.          │
+│  diagramas nesta       ││                                                    │
+│  pasta.                ││  Os programas terminam em .pscope, ou são os do    │
+│                        ││  PSeInt, VisuAlg, Portugol, Cambridge e do livro   │
+│                        ││  de Cormen; os diagramas são PlantUML, Mermaid e   │
+│                        ││  Graphviz; os documentos, Markdown e LaTeX.        │
+│                        ││                                                    │
+│                        ││  Um primeiro programa, em hello.pscope:            │
+│                        ││                                                    │
+│                        ││      procedure main()                              │
+│                        ││      begin                                         │
+│                        ││          print("Hello!")                           │
+│                        ││      end main                                      │
+│                        ││                                                    │
+│                        ││  Salve-o aqui e ele aparecerá à esquerda. ← sobe   │
+│                        ││  uma pasta.                                        │
+╰────────────────────────╯╰────────────────────────────────────────────────────╯
+
+  ↑↓  escolher   Enter  abrir   ←  pasta acima   ?  ajuda   q  sair

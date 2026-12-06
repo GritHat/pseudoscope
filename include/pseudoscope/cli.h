@@ -14,6 +14,7 @@ typedef enum { COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER } ColorMode;
 
 typedef struct {
     Command command;
+    bool command_given;    /* said, rather than the one that goes without saying */
     Config config;
     const char *input;     /* "-" is the standard input */
     const char *output;    /* NULL: standard output, or a default name */

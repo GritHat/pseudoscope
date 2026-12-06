@@ -1,0 +1,24 @@
+ ◆ odd.pscope      ▐ System ▌▸▐ Program ▌▸▐ Function ▌▸▐ Statement ▌▸▐ Memory ▌
+  ✓ done                                                           ≡ output: o
+╭─ Code ───────────────────────────╮╭─ What it printed ────────────────────────╮
+│    2 procedure main()            ││                                          │
+│    3 var i: integer              ││ tab here 1                               │
+│    4 begin                       ││ tab here 2                               │
+│    5     for i := 1 to 2 do      ││ broken ?? bytes                          │
+│    6         print("tab  here",… ││ hidden  order and space                  │
+│    7     endfor                  ││                                          │
+│    8     print("broken ?? bytes… ││                                          │
+│    9     print("hidden  order a… ││                                          │
+│   10 end main                    ││                                          │
+│                                  ││                                          │
+│                                  ││                                          │
+│                                  ││                                          │
+│                                  ││                                          │
+│                                  ││                                          │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+╭─ What happened ──────────────────────────────────────────────────────────────╮
+│ ≡ prints   hidden  order and space                                           │
+│ ◀ main is done                                                               │
+│ ✓ the program is over                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+  →  step   ←  back   Space  play   Enter  details   Esc  overview   ?  help

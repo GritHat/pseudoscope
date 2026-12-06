@@ -10,3 +10,4 @@ self_bounds.plike:4:16: error: the bounds of 'a' depend on itself
 self_bounds.plike:4:48: error: an array bound must be an integer, not array of integer
     4 | procedure q(in a[a[1]]: array of integer, in b[c]: array of real, in c[2]: array of integer)
       |                                                ^
+pseudoscope: 4 errors

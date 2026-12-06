@@ -1,7 +1,7 @@
  ◆ PSEUDOSCOPE  shapes.pscope ▸ Square                                    ▐ Map ▌▸▐ Code ▌▸▐ Java ▌
                                         Translation to Java
 ╭─ Pseudocode ───────────────────────────────────╮╭─ Java ─────────────────────────────────────────╮
-│ ▶  28 class Square extends Rectangle implemen… ││  static class Square extends Rectangle impleme │
+│ ▶  28 class Square extends Rectangle implemen… ││  static class Square extends Rectangle implem… │
 │    29     procedure side(in s: real)           ││      void side(double s) {                     │
 │    30     begin                                ││          w = s;                                │
 │    31         w := s                           ││          h = s;                                │

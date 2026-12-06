@@ -39,4 +39,7 @@ void diag_error(Diag *diag, Loc loc, const char *format, ...)
 void diag_warning(Diag *diag, Loc loc, const char *format, ...)
     __attribute__((format(printf, 3, 4)));
 
+/* How many errors and warnings were written, by every Diag, since the start. */
+void diag_said(int *errors, int *warnings);
+
 #endif

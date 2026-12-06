@@ -76,10 +76,22 @@ void draw_code(int x, int y, int w, int h, const CodeView *view) {
             char glyph[5] = "";
             int n = char_bytes(text + i);
             memcpy(glyph, text + i, (size_t)n);
-            put_text(col++, y + row, st, glyph);
+            if (col + text_width(glyph) > end) break; /* a wide character that has no room left */
+            col += put_text(col, y + row, st, glyph);
             i += n;
         }
-        if (col >= end && i < stop_at) put_text(end - 1, y + row, S(C_DIM, bg, 0), "…");
+        while (i < stop_at) { /* marks that would go on the last character shown are not more text */
+            char mark[5] = "";
+            int n = char_bytes(text + i);
+            memcpy(mark, text + i, (size_t)n);
+            if (text_width(mark) != 0) break;
+            i += n;
+        }
+        if (i < stop_at && text[i] != '\r') {
+            if (col > end - 1) col = end - 1;
+            fill(col, y + row, end - col, 1, S(C_DIM, bg, 0));
+            put_text(end - 1, y + row, S(C_DIM, bg, 0), "…");
+        }
     }
     draw_scrollbar(x + w, y, h, view->top - view->first, h, view->last - view->first + 1);
 }
@@ -109,7 +121,7 @@ void draw_c_code(int x, int y, int w, int h, const char *text, int top, int hot_
                 size_t k = 1;
                 if (is_word(s[i])) {
                     while (i + k < n && is_word(s[i + k])) k++;
-                    if (c_keyword(s + i, k)) st = S(111, bg, A_BOLD);
+                    if (c_keyword(s + i, k)) st = S(C_KEYWORD, bg, A_BOLD);
                     else if (s[i] >= '0' && s[i] <= '9') st = S(C_NUMBER, bg, 0);
                     else if (i + k < n && s[i + k] == '(') st = S(C_CALL, bg, 0);
                 } else if (s[i] == '"') {
@@ -117,10 +129,16 @@ void draw_c_code(int x, int y, int w, int h, const char *text, int top, int hot_
                     if (i + k < n) k++;
                     st = S(C_STRING, bg, 0);
                 }
-                for (size_t j = 0; j < k && i + j < n && col < x + w; j++) {
-                    char glyph[2] = {s[i + j], 0};
-                    put_text(col++, y + row, st, glyph);
+                for (size_t j = 0; j < k && i + j < n && col < x + w;) { /* whole characters: a string may hold any */
+                    char glyph[5] = "";
+                    int bytes = char_bytes(s + i + j);
+                    if (i + j + (size_t)bytes > n) bytes = 1;
+                    memcpy(glyph, s + i + j, (size_t)bytes);
+                    if (col + text_width(glyph) > x + w) break;
+                    col += put_text(col, y + row, st, glyph);
+                    j += (size_t)bytes;
                 }
+                if (col >= x + w && i + k < n) put_text(x + w - 1, y + row, S(C_DIM, bg, 0), "…");
                 i += k;
             }
         }

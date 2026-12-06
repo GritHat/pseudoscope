@@ -1,0 +1,4 @@
+procedure main()
+begin
+    print(10)
+end main

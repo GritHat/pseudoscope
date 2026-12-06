@@ -1,0 +1,24 @@
+ ◆ PSEUDOSCOPE  odd.pscope ▸ main                        ▐ Map ▌▸▐ Code ▌▸▐ C ▌
+
+╭─ main ───────────────────────────────────────────────────────────────────────╮
+│ ▶   2 procedure main()                                                       │
+│     3 var i: integer                                                         │
+│     4 begin                                                                  │
+│     5     for i := 1 to 2 do                                                 │
+│     6         print("tab  here", i)                                          │
+│     7     endfor                                                             │
+│     8     print("broken ?? bytes")                                           │
+│     9     print("hidden  order and space")                                   │
+│    10 end main                                                               │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+  ↑↓  move   Enter  more detail   Esc  less detail   r  run   ?  help

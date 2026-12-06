@@ -1,0 +1,30 @@
+ ◆ PSEUDOSCOPE  wide.pscope            ▐ System ▌▸▐ Program ▌▸▐ Function ▌▸▐ Statement ▌▸▐ Memory ▌
+  » waiting   main                                                                     ≡ output: o
+╭─ main ─────────────────────────────────────╮╭─ Data ─────────────────────────────────────────────╮
+│    2 procedure main()                      ││                                                    │
+│    3 var name: string                      ││ name  ·                                            │
+│    4 begin                                 ││                                                    │
+│    5     print("日本語 🎉 caffè ñ")        ││                                                    │
+│    6     print("é with a mark, Å in two")  ││                                                    │
+│    7     print("一二三四五六七八九十一二 … ││                                                    │
+│▶   8     read(name)                        ││                                                    │
+│    9     print("ciao ", name)              ││                                                    │
+│   10 end main                              ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+│                                            ││                                                    │
+╰────────────────────────────────────────────╯╰────────────────────────────────────────────────────╯
+╭─ The program waits for a value ──────────────────────────────────────────────────────────────────╮
+│                                                                                                  │
+│  Type name   ñandú 日本                                                                          │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  Enter  confirm   Ctrl-D  end of input   Esc  back

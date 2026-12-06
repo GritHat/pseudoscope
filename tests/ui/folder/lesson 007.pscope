@@ -1,0 +1,4 @@
+procedure main()
+begin
+    print("lesson 007")
+end main

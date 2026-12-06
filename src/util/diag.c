@@ -3,6 +3,14 @@
 #include <stdarg.h>
 #include <string.h>
 
+/* Of everything said on the terminal so far, for the line that sums it up. */
+static int said_errors, said_warnings;
+
+void diag_said(int *errors, int *warnings) {
+    *errors = said_errors;
+    *warnings = said_warnings;
+}
+
 static void print_source_line(Diag *diag, Loc loc) {
     const char *line = diag->source->shown ? diag->source->shown : diag->source->text;
     for (int i = 1; i < loc.line; i++) {
@@ -11,11 +19,12 @@ static void print_source_line(Diag *diag, Loc loc) {
         line++;
     }
     size_t length = strcspn(line, "\r\n");
+    const char *gutter = diag->color ? "\033[1;34m" : "", *plain = diag->color ? "\033[0m" : "";
     if (diag->source->shown) { /* the columns are those of our rewriting: the line is enough */
-        fprintf(diag->out, "%5d | %.*s\n", loc.line, (int)length, line);
+        fprintf(diag->out, "%s%5d |%s %.*s\n", gutter, loc.line, plain, (int)length, line);
         return;
     }
-    fprintf(diag->out, "%5d | %.*s\n      | ", loc.line, (int)length, line);
+    fprintf(diag->out, "%s%5d |%s %.*s\n%s      |%s ", gutter, loc.line, plain, (int)length, line, gutter, plain);
     for (int i = 0; i < loc.column - 1 && (size_t)i < length; i++) {
         unsigned char c = (unsigned char)line[i];
         if (c == '\t') fputc('\t', diag->out);
@@ -33,8 +42,10 @@ static void report(Diag *diag, Loc loc, const char *label, const char *color,
         diag->sink(diag->sink_context, loc, color[1] == '5', message);
         return;
     }
+    if (diag->color) fputs("\033[1m", diag->out);
     fprintf(diag->out, "%s:", diag->source->name);
     if (loc.line > 0) fprintf(diag->out, "%d:%d:", loc.line, loc.column);
+    if (diag->color) fputs("\033[0m", diag->out);
     if (diag->color) fprintf(diag->out, " \033[1;%sm%s:\033[0m ", color, label);
     else fprintf(diag->out, " %s: ", label);
     vfprintf(diag->out, format, args);
@@ -50,6 +61,7 @@ void diag_error(Diag *diag, Loc loc, const char *format, ...) {
     if (repeated || diag->too_many) return;
 
     diag->errors++;
+    if (!diag->sink) said_errors++;
     diag->last_error = loc;
     va_list args;
     va_start(args, format);
@@ -64,6 +76,7 @@ void diag_error(Diag *diag, Loc loc, const char *format, ...) {
 void diag_warning(Diag *diag, Loc loc, const char *format, ...) {
     if (diag->silent_warnings || diag->too_many) return;
     diag->warnings++;
+    if (!diag->sink) said_warnings++;
     va_list args;
     va_start(args, format);
     report(diag, loc, T("warning"), "35", format, args);

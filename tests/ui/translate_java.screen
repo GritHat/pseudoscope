@@ -24,7 +24,7 @@
 │    72     reset(q)                                       ││      m = l.copy();                                       │
 │    73     print(q.x, q.y)                                ││      m.a.x = 99;                                         │
 │    74                                                    ││      m.tags[1] = 6;                                      │
-│    75     i := divide(17, 5, r)                          ││      System.out.printf("%d %d %d %d%n", l.a.x, m.a.x, l. │
+│    75     i := divide(17, 5, r)                          ││      System.out.printf("%d %d %d %d%n", l.a.x, m.a.x, l… │
 ╰──────────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────╯
 
   ↑↓  move   Enter  more detail   Esc  less detail   r  run   E  edit   q  quit   ?  help

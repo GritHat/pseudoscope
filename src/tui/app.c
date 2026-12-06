@@ -2,6 +2,7 @@
 
 #include "pseudoscope/ui.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -112,13 +113,46 @@ static void draw_help(const App *app) {
 
 /* ---- main loop ---- */
 
+/* What is missing, and how much: the side that is too short in red. */
+static void draw_too_small(int w, int h) {
+    char needed[120];
+    snprintf(needed, sizeof needed, T("at least %dx%d characters are needed (now %dx%d)"), MIN_WIDTH, MIN_HEIGHT, w, h);
+    const char *wide = w < MIN_WIDTH ? M_ERROR M_BOLD : M_WRITE M_BOLD, *tall = h < MIN_HEIGHT ? M_ERROR M_BOLD : M_WRITE M_BOLD;
+    int card = text_width(needed) + 6;
+    if (card <= w && h >= 7) { /* a card, in the middle */
+        int top = (h - 7) / 2;
+        draw_box((w - card) / 2, top, card, 7, C_FOCUS, NULL);
+        print_centered(0, top + 1, w, S(C_FOCUS, C_DEFAULT, A_BOLD), "%s", T("Window too small"));
+        print_centered(0, top + 3, w, S_DIM, "%s", needed);
+        print_centered(0, top + 5, w, S_TEXT, "%s%d" M_RESET M_DIM " × " M_RESET "%s%d", wide, w, tall, h);
+        return;
+    }
+    /* as much as there is room for, the size first */
+    int top = h > 4 ? (h - 4) / 2 : 0;
+    print_centered(0, top, w, S_TEXT, "%s%d" M_RESET M_DIM " × " M_RESET "%s%d", wide, w, tall, h);
+    if (h > 1) print_centered(0, top + 1, w, S(C_FOCUS, C_DEFAULT, A_BOLD), "%s", T("Window too small"));
+    if (h > 2) print_wrapped(0, top + 2, w, h - top - 2 < 2 ? h - top - 2 : 2, S_DIM, "%s", needed);
+}
+
+/* "Pseudoscope · fib.pscope": the window says what is open in it. */
+static void name_window(const App *app) {
+    const char *path = app->doc && app->view != VIEW_FILES ? app->doc->path : app->files.directory;
+    if (!path) path = "";
+    size_t n = strlen(path);
+    while (n > 1 && path[n - 1] == '/') n--;
+    size_t start = n;
+    while (start > 0 && path[start - 1] != '/') start--;
+    char title[300];
+    if (n - start == 0) snprintf(title, sizeof title, "Pseudoscope");
+    else snprintf(title, sizeof title, "Pseudoscope · %.*s", (int)(n - start), path + start);
+    screen_title(title);
+}
+
 static void draw(App *app) {
     frame_begin();
     int w = screen_width(), h = screen_height();
     if (w < MIN_WIDTH || h < MIN_HEIGHT) {
-        print_centered(0, h / 2 - 1, w, S(C_FOCUS, C_DEFAULT, A_BOLD), "%s", T("Window too small"));
-        print_centered(0, h / 2 + 1, w, S_DIM, T("at least %dx%d characters are needed (now %dx%d)"),
-                       MIN_WIDTH, MIN_HEIGHT, w, h);
+        draw_too_small(w, h);
     } else if (app->overlay == OVERLAY_HELP) {
         draw_help(app);
     } else {
@@ -134,6 +168,7 @@ static void draw(App *app) {
             print_centered(0, 1, w, S(C_FOCUS, C_DEFAULT, A_BOLD), " %s ", app->notice);
     }
     frame_end();
+    name_window(app);
 }
 
 static void edit(App *app) {
@@ -213,8 +248,9 @@ int run_ui(const UiOptions *options) {
     struct stat st;
     char file[1024];
     block_number(options->path, file, sizeof file); /* "notes.md#2": the second program in the notes */
-    if (stat(file, &st) != 0) {
-        fprintf(stderr, T("pseudoscope: cannot open '%s'\n"), options->path);
+    /* what cannot be read is said here, before the screen changes */
+    if (stat(file, &st) != 0 || access(file, S_ISDIR(st.st_mode) ? R_OK | X_OK : R_OK) != 0) {
+        fprintf(stderr, T("pseudoscope: cannot open '%s': %s\n"), options->path, strerror(errno));
         return 3;
     }
     srand(app.headless ? 1u : (unsigned)time(NULL));
@@ -225,8 +261,11 @@ int run_ui(const UiOptions *options) {
         return 2;
     }
     open_path(&app, options->path);
-    if (!app.doc && app.view != VIEW_FILES) app.quit = true;
-    if (!app.doc && !app.files.directory) app.quit = true;
+    if (!app.doc && !app.files.directory) { /* read, and still not understood: a folder that went, a device */
+        screen_close();
+        fprintf(stderr, T("pseudoscope: cannot open '%s': %s\n"), options->path, app.notice[0] ? app.notice : strerror(EIO));
+        return 3;
+    }
 
     if (app.headless) {
         const char *keys = options->keys;
@@ -243,6 +282,7 @@ int run_ui(const UiOptions *options) {
             draw(&app);
             handle(&app, screen_key(wait));
             if (app.doc && (app.view == VIEW_EXPLORE || app.view == VIEW_UML) && document_changed(app.doc)) explore_reload(&app);
+            if (app.view == VIEW_FILES) files_watch(&app);
         }
     }
     run_close(&app);

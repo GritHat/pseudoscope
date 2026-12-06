@@ -45,7 +45,7 @@ msgstr "en %s una clase extiende una sola clase: '%s' tiene '%s' y '%s' (C++ y P
 msgid "C has no abstract classes or interfaces: '%s' can be translated to C++, Java, TypeScript or Python"
 msgstr "C no tiene clases abstractas ni interfaces: '%s' se puede traducir a C++, Java, TypeScript o Python"
 
-#: src/cli/driver.c
+#: src/cli/driver.c src/tui/app.c
 msgid "pseudoscope: cannot open '%s': %s\n"
 msgstr "pseudoscope: no se puede abrir '%s': %s\n"
 
@@ -170,6 +170,22 @@ msgid "pseudoscope: %s: %d programs and diagrams checked\n"
 msgstr "pseudoscope: %s: %d programas y diagramas comprobados\n"
 
 #: src/cli/driver.c
+msgid "pseudoscope: '%s' is a folder: open it with 'pseudoscope ui %s'\n"
+msgstr "pseudoscope: '%s' es una carpeta: ábrela con 'pseudoscope ui %s'\n"
+
+#: src/cli/driver.c src/tui/files.c
+msgid "%d error"
+msgid_plural "%d errors"
+msgstr[0] "%d error"
+msgstr[1] "%d errores"
+
+#: src/cli/driver.c src/tui/files.c
+msgid "%d warning"
+msgid_plural "%d warnings"
+msgstr[0] "%d aviso"
+msgstr[1] "%d avisos"
+
+#: src/cli/driver.c
 msgid "reading tokens"
 msgstr "leyendo los símbolos"
 
@@ -224,6 +240,10 @@ msgstr "pseudoscope: '%s' no es un valor válido para --%s (usa"
 #: src/cli/options.c
 msgid " or"
 msgstr " o"
+
+#: src/cli/options.c
+msgid "pseudoscope: '%s' is neither a command nor a file: did you mean '%s'?\n"
+msgstr "pseudoscope: '%s' no es un comando ni un archivo: ¿quisiste decir '%s'?\n"
 
 #: src/cli/options.c
 msgid "pseudoscope: invalid value '%s' for --to (use c, cpp, java, rust, ts, js or python)\n"
@@ -1074,20 +1094,16 @@ msgid "close"
 msgstr "cerrar"
 
 #: src/tui/app.c
-msgid "Window too small"
-msgstr "Ventana demasiado pequeña"
-
-#: src/tui/app.c
 msgid "at least %dx%d characters are needed (now %dx%d)"
 msgstr "se necesitan al menos %dx%d caracteres (ahora %dx%d)"
 
 #: src/tui/app.c
-msgid "Translation to"
-msgstr "Traducción a"
+msgid "Window too small"
+msgstr "Ventana demasiado pequeña"
 
 #: src/tui/app.c
-msgid "pseudoscope: cannot open '%s'\n"
-msgstr "pseudoscope: no se puede abrir '%s'\n"
+msgid "Translation to"
+msgstr "Traducción a"
 
 #: src/tui/app.c
 msgid "pseudoscope: the interface needs a terminal\n"
@@ -1445,6 +1461,22 @@ msgid "no errors"
 msgstr "sin errores"
 
 #: src/tui/files.c
+msgid "Pseudoscope opens programs in pseudocode, diagrams and the documents that hold them."
+msgstr "Pseudoscope abre programas en pseudocódigo, diagramas y los documentos que los contienen."
+
+#: src/tui/files.c
+msgid "Programs end in .pscope, or are those of PSeInt, VisuAlg, Portugol, Cambridge and Cormen's book; diagrams are PlantUML, Mermaid and Graphviz; documents are Markdown and LaTeX."
+msgstr "Los programas terminan en .pscope, o son los de PSeInt, VisuAlg, Portugol, Cambridge y el libro de Cormen; los diagramas son PlantUML, Mermaid y Graphviz; los documentos, Markdown y LaTeX."
+
+#: src/tui/files.c
+msgid "A first program, in hello.pscope:"
+msgstr "Un primer programa, en hello.pscope:"
+
+#: src/tui/files.c
+msgid "Save it here, and it appears on the left. ← goes up a folder."
+msgstr "Guárdalo aquí y aparecerá a la izquierda. ← sube una carpeta."
+
+#: src/tui/files.c
 msgid "Files"
 msgstr "Archivos"
 
@@ -1455,6 +1487,10 @@ msgstr "No hay programas ni diagramas en esta carpeta."
 #: src/tui/files.c
 msgid "Preview"
 msgstr "Vista previa"
+
+#: src/tui/files.c
+msgid "Getting started"
+msgstr "Para empezar"
 
 #: src/tui/files.c
 msgid "open"
@@ -1481,18 +1517,6 @@ msgid "%d line"
 msgid_plural "%d lines"
 msgstr[0] "%d línea"
 msgstr[1] "%d líneas"
-
-#: src/tui/files.c
-msgid "%d error"
-msgid_plural "%d errors"
-msgstr[0] "%d error"
-msgstr[1] "%d errores"
-
-#: src/tui/files.c
-msgid "%d warning"
-msgid_plural "%d warnings"
-msgstr[0] "%d aviso"
-msgstr[1] "%d avisos"
 
 #: src/tui/run.c
 msgid "becomes"

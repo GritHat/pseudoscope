@@ -220,7 +220,7 @@ void trial_key(App *app, int key) {
             return;
         case K_BACKSPACE:
             if (n && !is_output(param)) {
-                text[n - 1] = '\0';
+                text_erase(text);
                 if (is_list(param)) t->preset[t->selected] = PRESET_CUSTOM;
                 else refill(app);
             }
@@ -249,9 +249,7 @@ void trial_key(App *app, int key) {
             return;
         }
         default:
-            if (key >= 32 && key < 127 && n + 1 < TRIAL_TEXT && !is_output(param)) {
-                text[n] = (char)key;
-                text[n + 1] = '\0';
+            if (key < 256 && !is_output(param) && text_type(text, TRIAL_TEXT, key)) {
                 if (is_list(param)) t->preset[t->selected] = PRESET_CUSTOM;
                 else refill(app);
             }

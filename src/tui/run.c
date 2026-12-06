@@ -621,8 +621,9 @@ static void draw_canvas(App *app, int w, int h) {
     for (int y = 0; y < rows; y++) {
         for (int x = 0; x < cols; x++) {
             int top = pixels[y * 2 * cols + x], bottom = pixels[(y * 2 + 1) * cols + x];
-            if (top < 0 && bottom < 0) put_text(x0 + x, y0 + y, S(C_FAINT, 255, 0), " ");
-            else put_text(x0 + x, y0 + y, S(top < 0 ? 255 : color_of(top), bottom < 0 ? 255 : color_of(bottom), 0), "▀");
+            /* the colours of the drawing are its own, on a light terminal too */
+            if (top < 0 && bottom < 0) put_text(x0 + x, y0 + y, S(C_FAINT, 255, A_RAW), " ");
+            else put_text(x0 + x, y0 + y, S(top < 0 ? 255 : color_of(top), bottom < 0 ? 255 : color_of(bottom), A_RAW), "▀");
         }
     }
     int first = 0, count = vm_draw_count(vm);
@@ -632,7 +633,7 @@ static void draw_canvas(App *app, int w, int h) {
         const DrawOp *op = vm_draw(vm, i);
         if (op->kind != 't') continue;
         int x = (int)((long)op->x * cols / cw), y = (int)((long)op->y * rows / ch);
-        if (x >= 0 && x < cols && y >= 0 && y < rows) print_at(x0 + x, y0 + y, cols - x, S(color_of(op->color), 255, A_BOLD), "%s", vm_draw_text(vm, op));
+        if (x >= 0 && x < cols && y >= 0 && y < rows) print_at(x0 + x, y0 + y, cols - x, S(color_of(op->color), 255, A_BOLD | A_RAW), "%s", vm_draw_text(vm, op));
     }
     free(pixels);
 }
@@ -737,7 +738,6 @@ static void leave(App *app) {
 
 static void input_key(App *app, int key) {
     Run *r = &app->run;
-    size_t n = strlen(r->input);
     if (key == K_ENTER) {
         char line[140];
         snprintf(line, sizeof line, "%s\n", r->input);
@@ -748,14 +748,13 @@ static void input_key(App *app, int key) {
         vm_end_input(r->vm);
         aim(app, GOAL_STOP);
     } else if (key == K_BACKSPACE) {
-        if (n) r->input[n - 1] = '\0';
+        text_erase(r->input);
     } else if (key == K_LEFT) {
         vm_back(r->vm, r->level);
     } else if (key == K_ESC) {
         leave(app);
-    } else if (key >= 32 && key < 127 && n + 1 < 28) {
-        r->input[n] = (char)key;
-        r->input[n + 1] = '\0';
+    } else if (key < 256) { /* as much as its box shows */
+        text_type(r->input, 29, key);
     }
 }
 

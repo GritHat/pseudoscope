@@ -1,0 +1,4 @@
+procedure main()
+begin
+    print("école")
+end main

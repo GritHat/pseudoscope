@@ -1,0 +1,30 @@
+ ◆ PSEUDOSCOPE  ~/tests/libraries
+
+╭─ Archivos ────────────────────────────╮╭─ Para empezar ──────────────────────────────────────────────────────────────────╮
+│▸ ▪ ../                                ││                                                                                 │
+│                                       ││  Pseudoscope abre programas en pseudocódigo, diagramas y los documentos que     │
+│  No hay programas ni diagramas en     ││  los contienen.                                                                 │
+│  esta carpeta.                        ││                                                                                 │
+│                                       ││  Los programas terminan en .pscope, o son los de PSeInt, VisuAlg, Portugol,     │
+│                                       ││  Cambridge y el libro de Cormen; los diagramas son PlantUML, Mermaid y          │
+│                                       ││  Graphviz; los documentos, Markdown y LaTeX.                                    │
+│                                       ││                                                                                 │
+│                                       ││  Un primer programa, en hello.pscope:                                           │
+│                                       ││                                                                                 │
+│                                       ││      procedure main()                                                           │
+│                                       ││      begin                                                                      │
+│                                       ││          print("Hello!")                                                        │
+│                                       ││      end main                                                                   │
+│                                       ││                                                                                 │
+│                                       ││  Guárdalo aquí y aparecerá a la izquierda. ← sube una carpeta.                  │
+│                                       ││                                                                                 │
+│                                       ││                                                                                 │
+│                                       ││                                                                                 │
+│                                       ││                                                                                 │
+│                                       ││                                                                                 │
+│                                       ││                                                                                 │
+│                                       ││                                                                                 │
+│                                       ││                                                                                 │
+╰───────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────────────────╯
+
+  ↑↓  elegir   Intro  abrir   ←  carpeta superior   ?  ayuda   q  salir

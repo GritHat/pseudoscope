@@ -6,10 +6,40 @@
 #include <string.h>
 #include <sys/stat.h>
 
+
+/* The way up first, then the folders, then the files: in the order of people,
+ * "lesson 2" before "lesson 10". */
 static int compare_entries(const void *a, const void *b) {
     const Entry *x = a, *y = b;
+    bool up_x = strcmp(x->name, "..") == 0, up_y = strcmp(y->name, "..") == 0;
+    if (up_x != up_y) return up_x ? -1 : 1;
     if (x->directory != y->directory) return x->directory ? -1 : 1;
-    return strcmp(x->name, y->name);
+    /* the name first, then what it is: "zeta.pscope" before "zeta 2.pscope" */
+    const char *dot_x = x->directory ? NULL : strrchr(x->name, '.'), *dot_y = y->directory ? NULL : strrchr(y->name, '.');
+    size_t m = dot_x && dot_x != x->name ? (size_t)(dot_x - x->name) : strlen(x->name);
+    size_t n = dot_y && dot_y != y->name ? (size_t)(dot_y - y->name) : strlen(y->name);
+    char *stem_x = strndup(x->name, m), *stem_y = strndup(y->name, n);
+    if (!stem_x || !stem_y) abort();
+    int c = natural_compare(stem_x, stem_y);
+    free(stem_x);
+    free(stem_y);
+    return c ? c : natural_compare(x->name, y->name);
+}
+
+/* The entry called name, or -1. */
+static int entry_named(const Files *f, const char *name) {
+    for (int i = 0; i < f->count; i++)
+        if (strcmp(f->entries[i].name, name) == 0) return i;
+    return -1;
+}
+
+/* "b" of "/a/b"; a slash at the end does not count, and "/" is itself. */
+static const char *last_part(const char *path) {
+    size_t n = strlen(path);
+    while (n > 1 && path[n - 1] == '/') n--;
+    size_t start = n;
+    while (start > 0 && path[start - 1] != '/') start--;
+    return start == n ? path : path + start;
 }
 
 /* Programs, diagrams and documents: by their name; by how they begin, when
@@ -110,6 +140,8 @@ static bool open_document(App *app, char *real) {
         add_entry(f, &capacity, (Entry){strdup(label), false, strdup(target)});
     }
     f->selected = blocks->count ? 2 : 1;
+    struct stat file;
+    f->seen = stat(real, &file) == 0 ? file.st_mtim : (struct timespec){0, 0};
     arena_free(&arena);
     document_free(doc);
     app->view = VIEW_FILES;
@@ -117,19 +149,34 @@ static bool open_document(App *app, char *real) {
     return true;
 }
 
+/* Back to where a document was chosen from, with the document chosen. */
 void files_back(App *app, const char *path) {
     char file[1024];
     int number = block_number(path, file, sizeof file);
     size_t n = strlen(path);
     bool outline = n > 8 && strcmp(path + n - 8, "#outline") == 0;
     if (outline) snprintf(file, sizeof file, "%.*s", (int)(n - 8), path);
+    Files *f = &app->files;
     if (number || outline) {
         files_open(app, file);
+        if (f->count > 1 && strcmp(f->directory ? f->directory : "", file) != 0) return;
+        int chosen = outline ? 1 : number + 1; /* after the way up and the outline */
+        if (chosen < f->count && app->view == VIEW_FILES) {
+            f->selected = chosen;
+            files_key(app, K_NONE);
+        }
         return;
     }
+    char name[1024];
+    snprintf(name, sizeof name, "%s", last_part(file));
     char *slash = strrchr(file, '/');
     if (slash) *(slash == file ? slash + 1 : slash) = '\0';
     files_open(app, slash ? file : ".");
+    int chosen = entry_named(f, name);
+    if (chosen >= 0 && app->view == VIEW_FILES) {
+        f->selected = chosen;
+        files_key(app, K_NONE);
+    }
 }
 
 void files_open(App *app, const char *directory) {
@@ -173,6 +220,8 @@ void files_open(App *app, const char *directory) {
     }
     closedir(dir);
     if (f->count) qsort(f->entries, (size_t)f->count, sizeof(Entry), compare_entries);
+    struct stat folder;
+    f->seen = stat(real, &folder) == 0 ? folder.st_mtim : (struct timespec){0, 0};
     for (int i = 0; i < f->count; i++) {
         if (!f->entries[i].directory) { /* start from the first program */
             f->selected = i;
@@ -226,6 +275,37 @@ static void draw_preview(const Document *doc, int x, int y, int w, int h) {
     draw_code(x - 1, y + 3, w, h - 3, &view);
 }
 
+/* What a folder without programs can become: what is opened, and a first
+ * program. What says least gives way first, when the window is short. */
+static void draw_welcome(int x, int y, int w, int h) {
+    static const char *const FIRST[] = {
+        M_KEYWORD "procedure" M_RESET " " M_CALL M_BOLD "main" M_RESET "()",
+        M_KEYWORD "begin",
+        "    " M_CALL M_BOLD "print" M_RESET "(" M_STRING "\"Hello!\"" M_RESET ")",
+        M_KEYWORD "end" M_RESET " " M_CALL M_BOLD "main",
+    };
+    const int code = (int)(sizeof FIRST / sizeof FIRST[0]);
+    const char *what = T("Pseudoscope opens programs in pseudocode, diagrams and the documents that hold them.");
+    const char *which = T("Programs end in .pscope, or are those of PSeInt, VisuAlg, Portugol, Cambridge and Cormen's book; "
+                          "diagrams are PlantUML, Mermaid and Graphviz; documents are Markdown and LaTeX.");
+    const char *first = T("A first program, in hello.pscope:");
+    const char *then = T("Save it here, and it appears on the left. ← goes up a folder.");
+    int a = text_lines(w, what), b = text_lines(w, which), c = text_lines(w, first), d = text_lines(w, then);
+    int example = c + 1 + code + 1 + d; /* the heading, the program, what to do with it */
+    bool formats = a + 1 + b + 1 + example <= h;
+    if (a + 1 + example > h) { /* only the program */
+        a = 0;
+        if (example > h) return;
+    }
+    int row = y;
+    if (a) row += print_wrapped(x, row, w, a, S_TEXT, "%s", what) + 1;
+    if (formats) row += print_wrapped(x, row, w, b, S_DIM, "%s", which) + 1;
+    row += print_wrapped(x, row, w, c, S_TEXT, M_BOLD "%s", first) + 1;
+    for (int i = 0; i < code; i++) print_at(x + 4, row++, w - 4, S_TEXT, "%s", FIRST[i]);
+    row++;
+    print_wrapped(x, row, w, d, S_DIM, "%s", then);
+}
+
 void files_draw(App *app) {
     Files *f = &app->files;
     int w = screen_width(), h = screen_height();
@@ -238,6 +318,12 @@ void files_draw(App *app) {
     int list = w / 3 < 26 ? 26 : w / 3, rows = h - 5;
     draw_box(0, 2, list, h - 4, C_READ, T("Files"));
     f->top = scroll_to(f->top, f->selected, 0, f->count - 1, rows - 1);
+    if (f->count > rows - 1) { /* where we are in a long list */
+        draw_scrollbar(list - 1, 3, rows - 1, f->top, rows - 1, f->count);
+        char position[32];
+        snprintf(position, sizeof position, " %d/%d ", f->selected + 1, f->count);
+        print_at(list - 2 - text_width(position), h - 3, -1, S_DIM, "%s", position);
+    }
     for (int i = 0; i < rows - 1 && f->top + i < f->count; i++) {
         const Entry *e = &f->entries[f->top + i];
         draw_table_row(1, 3 + i, list - 2, f->top + i == f->selected, "%s%s%s",
@@ -250,8 +336,9 @@ void files_draw(App *app) {
     if (!any)
         print_wrapped(3, 4 + f->count, list - 5, 3, S_DIM, "%s",
                       T("No programs or diagrams in this folder."));
-    draw_box(list, 2, w - list, h - 4, C_BORDER, f->preview ? T("Preview") : NULL);
+    draw_box(list, 2, w - list, h - 4, C_BORDER, f->preview ? T("Preview") : !any ? T("Getting started") : NULL);
     if (f->preview) draw_preview(f->preview, list + 2, 3, w - list - 4, h - 6);
+    else if (!any) draw_welcome(list + 3, 4, w - list - 6, h - 7);
     const Hint hints[] = {{"↑↓", T("choose")}, {T("Enter"), T("open")},
                           {"←", T("parent folder")}, {"?", T("help")},
                           {"q", T("quit")}};
@@ -268,8 +355,16 @@ void files_key(App *app, int key) {
         case K_HOME: f->selected = 0; break;
         case K_END: f->selected = f->count - 1; break;
         case K_LEFT: case K_BACKSPACE: case 'h': {
+            if (f->directory && strcmp(f->directory, "/") == 0) return; /* nothing is above */
             char *path = f->count && f->entries[0].target ? strdup(f->entries[0].target) : join(f->directory, "..");
+            char *came_from = strdup(f->directory ? last_part(f->directory) : "");
             files_open(app, path);
+            int chosen = entry_named(f, came_from); /* where we were is where we are, one level up */
+            if (chosen >= 0 && app->view == VIEW_FILES) {
+                f->selected = chosen;
+                update_preview(app);
+            }
+            free(came_from);
             free(path);
             return;
         }
@@ -282,10 +377,35 @@ void files_key(App *app, int key) {
             return;
         }
         case 'q': app->quit = true; return;
+        case K_NONE: break; /* only the preview */
         default: return;
     }
     if (f->selected < 0) f->selected = 0;
     update_preview(app);
+}
+
+void files_watch(App *app) {
+    Files *f = &app->files;
+    struct stat st;
+    if (!f->directory || stat(f->directory, &st) != 0) return;
+    if (st.st_mtim.tv_sec == f->seen.tv_sec && st.st_mtim.tv_nsec == f->seen.tv_nsec) {
+        if (f->preview && document_changed(f->preview)) { /* the file chosen was saved */
+            forget_preview(f);
+            update_preview(app);
+        }
+        return;
+    }
+    char *directory = strdup(f->directory), *name = f->count ? strdup(f->entries[f->selected].name) : NULL;
+    int selected = f->selected, top = f->top;
+    files_open(app, directory);
+    if (app->view == VIEW_FILES && f->count) { /* what was chosen stays chosen, if it is still there */
+        int chosen = name ? entry_named(f, name) : -1;
+        f->selected = chosen >= 0 ? chosen : selected < f->count ? selected : f->count - 1;
+        f->top = top;
+        update_preview(app);
+    }
+    free(name);
+    free(directory);
 }
 
 void files_close(App *app) {

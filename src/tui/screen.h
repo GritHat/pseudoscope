@@ -4,7 +4,9 @@
 /* Terminal graphics: a buffer of cells, of which only the changed ones are
  * sent. Taken from the interface of reliable-over-unreliable.
  *
- * Text may contain the M_* codes below to change colour. */
+ * The views speak of the 256 colours below; what the terminal really shows
+ * (24 bits, 256, 16 or none, on a dark or a light background) is decided when
+ * a cell is sent. Text may contain the M_* codes below to change colour. */
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -36,11 +38,16 @@
 #define C_ERROR_BG 160
 #define C_STRING 150
 #define C_NUMBER 180
+#define C_KEYWORD 111
+#define C_HERE_BG 58   /* the line being run */
+#define C_WRONG_BG 52  /* the line that went wrong */
 
 #define A_BOLD 1u
 #define A_DIM 2u
 #define A_ITALIC 4u
 #define A_UNDER 8u
+#define A_SURFACE 16u  /* the character paints a surface: its colour is that of a background */
+#define A_RAW 32u      /* the colours of a drawing, not of the interface: never changed */
 
 typedef struct {
     short fg, bg;
@@ -65,6 +72,8 @@ typedef struct {
 #define M_TYPE "\001" "t"
 #define M_POINTER "\001" "p"
 #define M_ERROR "\001" "e"
+#define M_KEYWORD "\001" "k"
+#define M_STRING "\001" "s"
 #define M_CHIP_READ "\001" "R"
 #define M_CHIP_WRITE "\001" "G"
 #define M_CHIP_FOCUS "\001" "Y"
@@ -89,12 +98,25 @@ bool screen_should_quit(void);
 int screen_key(int timeout_ms);
 int screen_width(void);
 int screen_height(void);
+void screen_title(const char *title);         /* of the window, where the terminal has one */
+
+/* The key that begins with the byte first; next gives the bytes after it, or
+ * -1 when none comes within the time. Sequences that are not keys (answers of
+ * the terminal, the mouse) are read whole and give K_NONE. */
+int key_decode(int first, int (*next)(void *context, int timeout_ms), void *context);
 
 void frame_begin(void);
 void frame_end(void);
 void frame_dump(bool styled);                 /* headless: to the standard output */
+/* For the tests: what a cell holds ("" for the right half of a wide character). */
+const char *frame_cell(int x, int y, Style *style);
+/* For the tests: what is sent to the terminal for a style, as it was chosen. */
+int style_code(Style style, char *out, size_t size);
+/* For the tests: 1 if the answer of the terminal to ESC ] 11 ; ? is a light
+ * colour, 0 if dark, -1 if it cannot be read. */
+int background_of(const char *answer);
 
-void put_text(int x, int y, Style st, const char *utf8);
+int put_text(int x, int y, Style st, const char *utf8); /* returns the columns used */
 /* For the tests of the languages: a text did not fit (see screen.c). */
 void fit_note(const char *what, int x, int y, int room, int needed, const char *text);
 void fit_quiet(bool quiet); /* around a text that is cut on purpose, and said whole elsewhere */
@@ -105,7 +127,8 @@ int print_centered(int x, int y, int w, Style base, const char *format, ...)
     __attribute__((format(printf, 5, 6)));
 int print_wrapped(int x, int y, int w, int max_lines, Style base, const char *format, ...)
     __attribute__((format(printf, 6, 7)));    /* returns the lines used */
-int text_width(const char *markup);
+int text_width(const char *markup);           /* in columns */
+int text_lines(int w, const char *markup);    /* what print_wrapped would need, in lines of w */
 void fill(int x, int y, int w, int h, Style st);
 void hline(int x, int y, int w, Style st, const char *glyph);
 void vline(int x, int y, int h, Style st, const char *glyph);

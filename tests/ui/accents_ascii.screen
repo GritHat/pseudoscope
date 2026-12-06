@@ -1,0 +1,24 @@
+ * fib.pscope    Sistema  >  Programa  >  Funcion  >  Instruccion  >  Memoria  
+  = en pausa   main > fib
++- fib ----------------------------++- Datos ----------------------------------+
+|    3 function fib(in n: integer~ ||                                          |
+|    4 begin                       || n  4    > fib  0                         |
+|    5     if n < 2 then           ||                                          |
+|    6         return n            ||                                          |
+|    7     endif                   ||                                          |
+|    8     return fib(n - 1) + fi~ ||                                          |
+|    9 end fib                     ||                                          |
+|                                  ||                                          |
+|                                  ||                                          |
+|                                  ||                                          |
+|                                  ||                                          |
+|                                  ||                                          |
+|                                  ||                                          |
+|                                  ||                                          |
++----------------------------------++------------------------------------------+
++- Que ha pasado --------------------------------------------------------------+
+|                                                                              |
+| > se entra en main()                                                         |
+| > se entra en fib(n=4)                                                       |
++------------------------------------------------------------------------------+
+  >  paso   <  atras   Espacio  avanza   Intro  detalles   g  final   ?  ayuda

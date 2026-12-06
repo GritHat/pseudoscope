@@ -213,8 +213,11 @@ void draw_uml_pie(App *app, int x, int y, int w, int h) {
     for (int i = 0; i < u->node_count; i++) {
         int cells = (int)(u->nodes[i].value / total * w + 0.5);
         if (i == u->node_count - 1) cells = x + w - cx;
-        for (int c = 0; c < cells && cx < x + w; c++, cx++)
-            put_text(cx, y, S(231, COLORS[i % 8], i == app->walk.selected ? A_BOLD : 0), i == app->walk.selected ? "▄" : " ");
+        for (int c = 0; c < cells && cx < x + w; c++, cx++) {
+            put_text(cx, y, S(231, COLORS[i % 8], 0), " ");
+            /* the slice chosen comes out of the bar, half a line: seen on any background */
+            if (i == app->walk.selected) put_text(cx, y + 1, S(COLORS[i % 8], C_DEFAULT, 0), "▀");
+        }
     }
     for (int i = 0; i < u->node_count && y + 2 + i * 2 < y + h; i++) {
         const UmlNode *n = &u->nodes[i];

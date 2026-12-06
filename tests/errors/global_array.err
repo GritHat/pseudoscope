@@ -7,3 +7,4 @@ global_array.plike:3:16: error: the size of an array inside a record must be con
 global_array.plike:2:5: error: the size of a global array must be constant
     2 | var a: array[n] of integer
       |     ^
+pseudoscope: 3 errors

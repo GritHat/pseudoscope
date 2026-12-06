@@ -7,6 +7,7 @@
 #include "pseudoscope/uml.h"
 #include "pseudoscope/blocks.h"
 #include "pseudoscope/target.h"
+#include "pseudoscope/text.h"
 #include "pseudoscope/vm.h"
 #include "screen.h"
 
@@ -177,6 +178,7 @@ typedef struct {
     int count, selected, top;
     Document *preview;
     char *preview_path;
+    struct timespec seen;    /* when the folder last changed, as read */
 } Files;
 
 typedef struct {
@@ -277,6 +279,8 @@ void files_back(App *app, const char *path);
 void files_draw(App *app);
 void files_key(App *app, int key);
 void files_close(App *app);
+/* What was saved or taken away in the folder meanwhile is shown. */
+void files_watch(App *app);
 
 void explore_open(App *app, const char *path);
 void explore_reload(App *app);

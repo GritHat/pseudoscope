@@ -1,0 +1,30 @@
+ ◆ PSEUDOSCOPE  wide.pscope ▸ main                                                     ▐ Map ▌▸▐ Code ▌▸▐ C ▌
+
+╭─ Pseudocode ────────────────────────────────────────╮╭─ C ─────────────────────────────────────────────────╮
+│ ▶   2 procedure main()                              ││  int main(void) {                                   │
+│     3 var name: string                              ││      const char *name;                              │
+│     4 begin                                         ││      printf("%s\n", "日本語 🎉 caffè ñ");           │
+│     5     print("日本語 🎉 caffè ñ")                ││      printf("%s\n", "é with a mark, Å in two");     │
+│     6     print("é with a mark, Å in two")          ││      printf("%s\n", "一二三四五六七八九十一二三四 … │
+│     7     print("一二三四五六七八九十一二三四五六 … ││      name = pscope_read_text(8);                    │
+│     8     read(name)                                ││      printf("%s %s\n", "ciao ", name);              │
+│     9     print("ciao ", name)                      ││      return 0;                                      │
+│    10 end main                                      ││  }                                                  │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+│                                                     ││                                                     │
+╰─────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────╯
+
+  ↑↓  move   Enter  more detail   Esc  less detail   r  run   E  edit   q  quit   ?  help

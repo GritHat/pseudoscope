@@ -1,0 +1,10 @@
+ï»¿// A file as some editors save it: a mark at the start, CR LF, tabs.
+procedure main()
+var i: integer
+begin
+	for i := 1 to 2 do
+		print("tab	here", i)
+	endfor
+	print("broken ÿþ bytes")
+	print("hidden â€® order and â€‹space")
+end main

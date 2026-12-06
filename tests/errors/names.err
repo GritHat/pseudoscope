@@ -31,3 +31,4 @@ names.plike:8:10: error: 'p' takes 2 arguments, not 0
 names.plike:9:5: error: 'p' takes 2 arguments, not 0
     9 |     p := 3
       |     ^
+pseudoscope: 11 errors

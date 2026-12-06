@@ -19,7 +19,7 @@ LIB_OBJ   = $(LIB:%.c=$(BUILD)/%.o) $(BUILD)/catalogs.o
 CLI_OBJ   = $(CLI:%.c=$(BUILD)/%.o)
 UNIT_OBJ  = $(UNIT:%.c=$(BUILD)/%.o)
 
-.PHONY: all test unit e2e syntax targets sanitize fuzz install uninstall clean
+.PHONY: all test unit e2e terminal syntax targets sanitize fuzz install uninstall clean
 
 all: $(PSEUDOSCOPE)
 
@@ -27,7 +27,8 @@ $(PSEUDOSCOPE): $(LIB_OBJ) $(CLI_OBJ)
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@ -lm
 
-$(BUILD)/unit: $(LIB_OBJ) $(UNIT_OBJ)
+# the drawing of the interface is tested too: it needs no terminal
+$(BUILD)/unit: $(LIB_OBJ) $(UNIT_OBJ) $(BUILD)/src/tui/screen.o
 	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@ -lm
 
 $(BUILD)/%.o: %.c
@@ -46,13 +47,17 @@ $(BUILD)/catalogs.c: $(PO) $(BUILD)/po2c
 $(BUILD)/catalogs.o: $(BUILD)/catalogs.c
 	$(CC) $(STD) $(WARN) -Iinclude $(CFLAGS) -c $< -o $@
 
-test: unit e2e syntax
+test: unit e2e terminal syntax
 
 unit: $(BUILD)/unit
 	$(BUILD)/unit tests/programs/*.plike tests/targets/*.plike examples/*/*.pscope
 
 e2e: $(PSEUDOSCOPE)
 	PSEUDOSCOPE=$(PSEUDOSCOPE) tests/run.sh
+
+# the interface in a pseudo-terminal: how it leaves it, Ctrl-Z, the colours it asks
+terminal: $(PSEUDOSCOPE)
+	python3 tests/terminal.py $(PSEUDOSCOPE)
 
 syntax: $(PSEUDOSCOPE)
 	python3 tests/messages.py

@@ -36,5 +36,6 @@ void test_parser(void);
 void test_vm(void);
 void test_uml(void);
 void test_text(void);
+void test_screen(void);
 
 #endif

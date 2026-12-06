@@ -404,7 +404,7 @@ const Item *document_function(const Document *doc, const Function *function) {
 
 Style highlight_style(int kind) {
     switch (kind) {
-        case H_KEYWORD: return S(111, C_DEFAULT, A_BOLD);
+        case H_KEYWORD: return S(C_KEYWORD, C_DEFAULT, A_BOLD);
         case H_TYPE: return S(C_TYPE, C_DEFAULT, 0);
         case H_NUMBER: return S(C_NUMBER, C_DEFAULT, 0);
         case H_STRING: return S(C_STRING, C_DEFAULT, 0);

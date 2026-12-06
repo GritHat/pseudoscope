@@ -59,3 +59,4 @@ types.plike:30:12: error: parameter 'a' of 'f' is array of integer, not 2d array
    30 |     i := f(m)
       |            ^
 too many errors, stopping here
+pseudoscope: 20 errors

@@ -470,8 +470,39 @@ static int run_document(const Options *given, const char *file, int number, cons
     return status;
 }
 
+/* "pseudoscope: 2 errors, 1 warning", after the messages that were said. */
+static void sum_up(const Options *options) {
+    int errors, warnings;
+    diag_said(&errors, &warnings);
+    if (!errors && !(warnings && options->command == CMD_CHECK)) return;
+    bool color = options->color == COLOR_ALWAYS || (options->color == COLOR_AUTO && isatty(STDERR_FILENO) && !getenv("NO_COLOR"));
+    char some[64] = "", more[64] = "";
+    if (errors) snprintf(some, sizeof some, TN("%d error", "%d errors", errors), errors);
+    if (warnings) snprintf(more, sizeof more, TN("%d warning", "%d warnings", warnings), warnings);
+    fprintf(stderr, "pseudoscope: %s%s%s%s%s%s%s\n", color && errors ? "\033[1;31m" : "", some, color && errors ? "\033[0m" : "",
+            errors && warnings ? ", " : "", color && warnings ? "\033[1;35m" : "", more, color && warnings ? "\033[0m" : "");
+}
+
+static int command(const Options *given);
+
 int run_command(const Options *given) {
+    int status = command(given);
+    if (given->command != CMD_UI) sum_up(given);
+    return status;
+}
+
+static int command(const Options *given) {
     if (given->command == CMD_UI) return start_ui(given);
+    struct stat st;
+    if (!given->command_given && strcmp(given->input, "-") != 0 && stat(given->input, &st) == 0 && S_ISDIR(st.st_mode)) {
+        if (isatty(STDIN_FILENO) && isatty(STDOUT_FILENO)) { /* a folder is something to look into */
+            Options ui = *given;
+            ui.command = CMD_UI;
+            return start_ui(&ui);
+        }
+        fprintf(stderr, T("pseudoscope: '%s' is a folder: open it with 'pseudoscope ui %s'\n"), given->input, given->input);
+        return EXIT_IO; /* as before: the input cannot be read as a program */
+    }
     Options adjusted = *given;
     const Options *options = &adjusted;
     char file[1024];

@@ -1,0 +1,30 @@
+ ◆ PSEUDOSCOPE  ~/tests/libraries
+
+╭─ Files ───────────────────────╮╭─ Getting started ───────────────────────────────────────────────╮
+│▸ ▪ ../                        ││                                                                 │
+│                               ││  Pseudoscope opens programs in pseudocode, diagrams and the     │
+│  No programs or diagrams in   ││  documents that hold them.                                      │
+│  this folder.                 ││                                                                 │
+│                               ││  Programs end in .pscope, or are those of PSeInt, VisuAlg,      │
+│                               ││  Portugol, Cambridge and Cormen's book; diagrams are PlantUML,  │
+│                               ││  Mermaid and Graphviz; documents are Markdown and LaTeX.        │
+│                               ││                                                                 │
+│                               ││  A first program, in hello.pscope:                              │
+│                               ││                                                                 │
+│                               ││      procedure main()                                           │
+│                               ││      begin                                                      │
+│                               ││          print("Hello!")                                        │
+│                               ││      end main                                                   │
+│                               ││                                                                 │
+│                               ││  Save it here, and it appears on the left. ← goes up a folder.  │
+│                               ││                                                                 │
+│                               ││                                                                 │
+│                               ││                                                                 │
+│                               ││                                                                 │
+│                               ││                                                                 │
+│                               ││                                                                 │
+│                               ││                                                                 │
+│                               ││                                                                 │
+╰───────────────────────────────╯╰─────────────────────────────────────────────────────────────────╯
+
+  ↑↓  choose   Enter  open   ←  parent folder   ?  help   q  quit

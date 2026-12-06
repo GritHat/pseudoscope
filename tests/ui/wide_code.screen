@@ -1,0 +1,24 @@
+ ◆ PSEUDOSCOPE  wide.pscope ▸ main                       ▐ Map ▌▸▐ Code ▌▸▐ C ▌
+
+╭─ main ───────────────────────────────────────────────────────────────────────╮
+│ ▶   2 procedure main()                                                       │
+│     3 var name: string                                                       │
+│     4 begin                                                                  │
+│     5     print("日本語 🎉 caffè ñ")                                         │
+│     6     print("é with a mark, Å in two")                                   │
+│     7     print("一二三四五六七八九十一二三四五六七八九十一二三四五六七八九… │
+│     8     read(name)                                                         │
+│     9     print("ciao ", name)                                               │
+│    10 end main                                                               │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+  ↑↓  move   Enter  more detail   Esc  less detail   r  run   ?  help

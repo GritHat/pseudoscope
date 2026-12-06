@@ -22,3 +22,4 @@ syntax.plike:20:1: error: expected an expression, found 'end'
 syntax.plike:20:5: error: expected 'endprocedure' or 'end d', found 'wrong'
    20 | end wrong
       |     ^
+pseudoscope: 8 errors

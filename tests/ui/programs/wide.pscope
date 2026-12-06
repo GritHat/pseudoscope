@@ -1,0 +1,10 @@
+// Text of every width: accents, marks, Chinese, Japanese, emoji.
+procedure main()
+var name: string
+begin
+    print("日本語 🎉 caffè ñ")
+    print("é with a mark, Å in two")
+    print("一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十")
+    read(name)
+    print("ciao ", name)
+end main

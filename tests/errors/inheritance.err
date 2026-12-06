@@ -37,3 +37,4 @@ inheritance.plike:42:5: error: there can be no 'I': nobody has written 'I.go' (u
 inheritance.plike:49:5: error: Both* cannot be assigned to Shape*
    49 |     p := &both
       |     ^
+pseudoscope: 13 errors
