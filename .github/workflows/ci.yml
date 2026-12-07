@@ -18,7 +18,7 @@ jobs:
       CC: ${{ matrix.cc }}
       CFLAGS: -O2 -g -Werror
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: make
       - run: make test
       - run: make sanitize
@@ -26,14 +26,14 @@ jobs:
   fuzz:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: make fuzz
 
   # Each program translated to each language, compiled or run with its tools.
   targets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm install --global typescript
       - run: make
       - run: make targets

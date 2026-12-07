@@ -1,4 +1,6 @@
-<img src="docs/logo.svg" alt="" width="96" align="right">
+<div align="center">
+
+<img src="docs/logo.svg" alt="" width="120">
 
 # Pseudoscope
 
@@ -7,6 +9,8 @@
 [![CI](https://github.com/GritHat/pseudoscope/actions/workflows/ci.yml/badge.svg)](https://github.com/GritHat/pseudoscope/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![C11](https://img.shields.io/badge/C11-no%20dependencies-informational.svg)
+
+</div>
 
 Pseudocódigo y diseños que cobran vida en el terminal. Escribe un algoritmo, unas clases,
 un sistema distribuido o un diagrama; míralo funcionar paso a paso, hacia delante y hacia
